@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:latlong2/latlong.dart' as latlong;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vibration/vibration.dart';
@@ -81,7 +82,7 @@ class _MainNavigatorState extends State<MainNavigator>
   // Location & Map states preserved from GitHub repo
   String _currentAddress = 'Mencari lokasi...';
   StreamSubscription<Position>? _positionStream;
-  LatLng? _currentPosition;
+  latlong.LatLng? _currentPosition;
   late MapController _mapController;
   bool _isMapFollowing = true;
 
@@ -144,7 +145,7 @@ class _MainNavigatorState extends State<MainNavigator>
     _positionStream =
         Geolocator.getPositionStream().listen((Position position) async {
       if (!mounted) return;
-      final newPosition = LatLng(position.latitude, position.longitude);
+      final newPosition = latlong.LatLng(position.latitude, position.longitude);
 
       setState(() {
         _currentPosition = newPosition;
@@ -861,7 +862,8 @@ class _MainNavigatorState extends State<MainNavigator>
         FlutterMap(
           mapController: _mapController,
           options: MapOptions(
-            initialCenter: _currentPosition ?? const LatLng(-7.2575, 112.7521),
+            initialCenter:
+                _currentPosition ?? const latlong.LatLng(-7.2575, 112.7521),
             initialZoom: 17.0,
             onPositionChanged: (position, hasGesture) {
               if (hasGesture) {
